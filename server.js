@@ -63,7 +63,7 @@ app.post('/api/generate-card', async (req, res) => {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-  if (!GEMINI_API_KEY) {
+  if (!GEMINI_API_KEY || !process.env.GEMINI_TEXT_MODEL) {
     console.log('ERROR: GEMINI_API_KEY not found');
     return res.status(500).json({ error: 'Gemini API key not set in environment variables.' });
   }
@@ -90,9 +90,10 @@ app.post('/api/generate-card', async (req, res) => {
       generationConfig: { temperature: 1.0 },
     };
 
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=' + GEMINI_API_KEY, {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(process.env.GEMINI_TEXT_MODEL)}:generateContent`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json',
+        'x-goog-api-key': GEMINI_API_KEY },
       body: JSON.stringify(requestBody),
     });
     
