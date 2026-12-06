@@ -38,6 +38,11 @@ EXPOSE 8080
 # Set environment variable
 ENV PORT=8080
 
+RUN addgroup -g 10007 -S appgroup && adduser -u 10007 -S appuser -G appgroup && \
+    chown -R 10007:10007 /app
+ENV HOME=/tmp
+USER 10007:10007
+
 # Start server
 CMD ["node", "server.js"]
 
