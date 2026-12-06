@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:auth": "node --test test/access-control.test.cjs"
   },
   "dependencies": {
     "cors": "^2.8.5",

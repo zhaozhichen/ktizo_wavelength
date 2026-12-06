@@ -1,3 +1,4 @@
+const { createAccessControl } = require('./access-control.cjs');
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
@@ -5,7 +6,16 @@ const { parse } = require('csv-parse/sync');
 const fetch = require('node-fetch');
 
 const app = express();
+const authorize = createAccessControl();
+app.use(async (req, res, next) => {
+  if ((req.path === '/health' || req.path === '/api/health') && ['GET', 'HEAD'].includes(req.method)) return next();
+  if (await authorize(req)) return next();
+  return res.status(401).json({error: 'Authentication required'});
+});
+
 const PORT = process.env.PORT || 8080;
+
+app.get('/health', (req, res) => res.json({status: 'ok'}));
 
 // Middleware
 app.use(express.json());
